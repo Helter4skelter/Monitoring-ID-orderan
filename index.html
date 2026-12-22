@@ -3,100 +3,663 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monitoring Order & Garansi</title>
-    
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <title>Lacak Pesanan - Monitoring Order &amp; Garansi</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans (with clean system fallback) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Tailwind Configuration -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
-                    colors: { brandPurple: '#5338FF', brandPurpleLight: '#EEECFF', brandLime: '#CCFF00', darkText: '#0F172A', softBg: '#F8FAFC', waGreen: '#25D366' }
-                }
-            }
-        }
-    </script>
+
     <style>
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: #070D14;
+            background-image:
+                radial-gradient(circle at 50% 18%, rgba(29, 111, 235, 0.24) 0%, rgba(16, 48, 102, 0.14) 24%, rgba(7, 13, 20, 0) 56%),
+                radial-gradient(circle at 50% 100%, rgba(29, 111, 235, 0.06) 0%, rgba(7, 13, 20, 0) 45%);
+            background-attachment: fixed;
+            color: #FFFFFF;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* Sticky Top Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background-color: rgba(10, 17, 26, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .topbar-inner {
+            max-width: 440px;
+            margin: 0 auto;
+            padding: 0 16px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .topbar-title {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #FFFFFF;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .icon-circle-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #F1F5F9;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            flex-shrink: 0;
+            padding: 0;
+        }
+        .icon-circle-btn:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+        .icon-circle-btn svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+
+        /* Main Container */
+        .page-main {
+            flex: 1;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            padding: 24px 16px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding-bottom: 6px;
+        }
+        .shield-glow {
+            width: 112px;
+            height: 112px;
+            max-width: 112px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(56, 152, 255, 0.34) 0%, rgba(29, 111, 235, 0.12) 48%, rgba(29, 111, 235, 0) 74%);
+            filter: drop-shadow(0 0 24px rgba(56, 152, 255, 0.55));
+        }
+        .shield-glow svg {
+            width: 104px;
+            height: 104px;
+            max-width: 112px;
+            aspect-ratio: 1 / 1;
+            display: block;
+        }
+        .hero-title {
+            margin: 0;
+            font-size: 28px;
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+        }
+        .hero-subtitle {
+            margin: 6px 0 0;
+            font-size: 14px;
+            line-height: 1.45;
+            color: #9FB0C3;
+        }
+
+        /* Surface Cards */
+        .surface-card {
+            background: linear-gradient(180deg, rgba(20, 31, 46, 0.88) 0%, rgba(14, 22, 34, 0.94) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 20px;
+            padding: 18px 20px;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.07),
+                0 16px 36px rgba(0, 0, 0, 0.42);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Form inside Card 1 */
+        .order-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 0;
+        }
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #9FB0C3;
+        }
+        .field-label svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            display: block;
+        }
+        .input-shell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(9, 15, 24, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: 12px;
+            height: 48px;
+            padding: 0 14px;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-shell:focus-within {
+            border-color: #3B82F6;
+            box-shadow:
+                inset 0 2px 6px rgba(0, 0, 0, 0.25),
+                0 0 0 3px rgba(59, 130, 246, 0.22);
+        }
+        .input-shell svg {
+            width: 18px;
+            height: 18px;
+            color: #8A99AD;
+            flex-shrink: 0;
+            display: block;
+        }
+        .order-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0;
+        }
+        .order-input::placeholder {
+            color: #8A99AD;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 500;
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            width: 100%;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #2D84FF 0%, #1463EB 100%);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 0.01em;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: filter 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                0 8px 24px rgba(20, 99, 235, 0.48);
+        }
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+        .btn-primary:active {
+            transform: scale(0.985);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+        .btn-primary svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        /* Card 2: Status Pesanan */
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .card-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+        .badge {
+            padding: 4px 10px;
+            font-size: 10px;
+            font-weight: 800;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+        .badge-active {
+            background-color: rgba(16, 185, 129, 0.18);
+            color: #6EE7B7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .badge-expired {
+            background-color: rgba(239, 68, 68, 0.18);
+            color: #FCA5A5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        /* Status Pill Bar */
+        .status-pill-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(11, 18, 29, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 12px;
+            padding: 12px 14px;
+            min-height: 46px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+        .status-text {
+            font-size: 13px;
+            font-weight: 500;
+            color: #9FB0C3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .status-text-active {
+            color: #6EE7B7;
+            font-weight: 600;
+        }
+        .status-text-error {
+            color: #FCA5A5;
+            font-weight: 600;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background-color: rgba(255, 255, 255, 0.2);
+            flex-shrink: 0;
+        }
+        .dot-active { background-color: #34D399; }
+        .dot-error { background-color: #F87171; }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner-ring {
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            border: 2.5px solid rgba(147, 197, 253, 0.2);
+            border-top-color: #60A5FA;
+            animation: spin 0.85s linear infinite;
+            flex-shrink: 0;
+        }
+
+        /* Key-Value Rows */
+        .kv-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .kv-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13px;
+        }
+        .kv-row:first-child {
+            border-top: none;
+            padding-top: 2px;
+        }
+        .kv-row:last-child {
+            padding-bottom: 2px;
+        }
+        .kv-key {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9FB0C3;
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+        .kv-key svg {
+            width: 16px;
+            height: 16px;
+            color: #8A99AD;
+            flex-shrink: 0;
+            display: block;
+        }
+        .kv-val {
+            text-align: right;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.92);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .val-green { color: #6EE7B7; font-weight: 700; }
+        .val-amber { color: #FCD34D; font-weight: 700; }
+        .val-red { color: #FCA5A5; font-weight: 700; }
+
+        /* Extra Result Grid & CTA */
+        .result-extra {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-top: 4px;
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .meta-box {
+            border-radius: 12px;
+            background-color: rgba(9, 15, 24, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px;
+        }
+        .meta-label {
+            margin: 0 0 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #9FB0C3;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .meta-value {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+        .cta-btn {
+            width: 100%;
+            height: 46px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: filter 0.2s ease, background-color 0.2s ease;
+        }
+        .cta-btn svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            display: block;
+        }
+        .cta-active {
+            background-color: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+        }
+        .cta-active:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+        }
+        .cta-expired {
+            background-color: #25D366;
+            color: #FFFFFF;
+            border: none;
+            box-shadow: 0 6px 18px rgba(37, 211, 102, 0.35);
+        }
+        .cta-expired:hover {
+            filter: brightness(1.06);
+        }
+
+        /* Footer */
+        .page-footer {
+            text-align: center;
+            padding-top: 6px;
+            font-size: 12px;
+            color: #9FB0C3;
+        }
+        .page-footer a {
+            color: #E2E8F0;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .page-footer a:hover {
+            color: #60A5FA;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 
-<body class="bg-softBg text-darkText font-sans min-h-screen flex flex-col items-center justify-center p-4 sm:p-8">
-    
-    <main class="bg-white rounded-3xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)] w-full max-w-md overflow-hidden border border-gray-100 relative">
-        <div class="bg-brandPurple p-8 text-center relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-5 rounded-bl-full"></div>
-            <div class="absolute bottom-0 left-0 w-24 h-24 bg-white opacity-10 rounded-tr-full"></div>
-            
-            <div class="relative z-10 w-16 h-16 bg-brandLime rounded-2xl mx-auto flex items-center justify-center text-brandPurple shadow-lg mb-4 transform -rotate-3 hover:rotate-0 transition-transform">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-            </div>
-            <h1 class="relative z-10 text-2xl font-extrabold text-white mb-1">Lacak Pesanan</h1>
-            <p class="relative z-10 text-brandPurpleLight text-sm font-medium">Cek masa aktif dan status garansi layananmu</p>
-        </div>
+<body>
 
-        <div class="p-6 sm:p-8">
-            <form id="checkForm" class="space-y-4">
-                <input type="text" id="orderId" class="w-full px-5 py-4 bg-gray-50 border-2 border-gray-100 rounded-xl focus:bg-white focus:outline-none focus:border-brandPurple focus:ring-4 focus:ring-brandPurpleLight transition-all font-bold text-center uppercase tracking-wider text-lg placeholder-gray-300" placeholder="MASUKKAN ID ORDER" required autocomplete="off">
-                <button type="submit" id="submitBtn" class="w-full bg-darkText hover:bg-brandPurple text-white hover:text-brandLime font-bold py-4 px-4 rounded-xl transition-all duration-300 shadow-md flex items-center justify-center gap-2 group">
+    <!-- Sticky Top Bar -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <button type="button" id="closeBtn" class="icon-circle-btn" aria-label="Tutup">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <span class="topbar-title">Lacak Pesanan</span>
+            <button type="button" id="refreshBtn" class="icon-circle-btn" aria-label="Muat ulang">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="page-main">
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="shield-glow">
+                <svg width="104" height="104" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="shieldOuter" x1="20" y1="10" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#8EC5FF" stop-opacity="0.95"/>
+                            <stop offset="50%" stop-color="#2B7FFF" stop-opacity="0.7"/>
+                            <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.85"/>
+                        </linearGradient>
+                        <linearGradient id="shieldInner" x1="60" y1="18" x2="60" y2="102" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+                            <stop offset="60%" stop-color="#1D6FEB" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="#0F2557" stop-opacity="0.75"/>
+                        </linearGradient>
+                        <linearGradient id="checkGrad" x1="42" y1="50" x2="78" y2="70" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="100%" stop-color="#BFDBFE"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M60 12L98 28V56C98 81.5 81.8 98.8 60 108C38.2 98.8 22 81.5 22 56V28L60 12Z" fill="url(#shieldInner)" stroke="url(#shieldOuter)" stroke-width="3.2" stroke-linejoin="round"/>
+                    <path d="M60 22L89 34.5V56C89 76.2 76.8 90.2 60 98C43.2 90.2 31 76.2 31 56V34.5L60 22Z" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M44 61.5L54.5 72L77 49.5" stroke="#60A5FA" stroke-opacity="0.5" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M44 61.5L54.5 72L77 49.5" stroke="url(#checkGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h1 class="hero-title">Lacak Pesanan</h1>
+            <p class="hero-subtitle">Cek masa aktif dan status garansi layananmu</p>
+        </section>
+
+        <!-- Card 1: Order ID Form -->
+        <section class="surface-card">
+            <form id="checkForm" class="order-form">
+                <label for="orderId" class="field-label">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                    </svg>
+                    <span>ID ORDER</span>
+                </label>
+
+                <div class="input-shell">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="orderId"
+                        class="order-input"
+                        placeholder="Masukkan ID Order (cth: ORD-20240801)"
+                        required
+                        autocomplete="off"
+                    >
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7V5a1 1 0 011-1h2m10 0h2a1 1 0 011 1v2M4 17v2a1 1 0 001 1h2m10 0h2a1 1 0 001-1v-2M8 9v6m3-6v6m3-6v6m2-6v6"/>
+                    </svg>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-primary">
                     <span>Periksa Status</span>
-                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
                 </button>
             </form>
+        </section>
 
-            <div id="loadingState" class="hidden py-8 flex flex-col items-center justify-center">
-                <div class="w-10 h-10 border-4 border-brandPurpleLight border-t-brandPurple rounded-full animate-spin mb-3"></div>
-                <p class="text-sm text-gray-500 font-bold animate-pulse">Menarik data dari database...</p>
+        <!-- Card 2: Status Pesanan -->
+        <section class="surface-card">
+            <div class="card-head">
+                <h2 class="card-title">Status Pesanan</h2>
+                <span id="resStatusBadge" class="badge hidden"></span>
             </div>
 
-            <div id="resultState" class="hidden mt-6 animate-fade-in space-y-4">
-                <div class="flex flex-col border border-gray-100 rounded-2xl bg-white shadow-sm overflow-hidden">
-                    <div class="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-                        <div>
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">PRODUK</p>
-                            <p id="resProduct" class="font-bold text-sm text-darkText">-</p>
-                        </div>
-                        <div id="resStatusBadge" class="px-3 py-1 text-[11px] font-extrabold rounded-md flex items-center gap-1.5 uppercase tracking-wider"></div>
-                    </div>
+            <!-- Status Pill Bar -->
+            <div id="statusBar" class="status-pill-bar">
+                <span id="statusBarText" class="status-text">Menunggu input ID Order...</span>
+                <div id="loadingSpinner" class="spinner-ring hidden" aria-hidden="true"></div>
+                <span id="statusDot" class="status-dot"></span>
+            </div>
 
-                    <div class="grid grid-cols-2 divide-x divide-gray-100 p-4">
-                        <div class="pr-2">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">TGL ORDER</p>
-                            <p id="resOrderDate" class="text-xs font-semibold text-darkText">-</p>
-                        </div>
-                        <div class="pl-4">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">TGL EXPIRED</p>
-                            <p id="resExpireDate" class="text-xs font-semibold text-darkText">-</p>
-                        </div>
+            <!-- Key-Value Rows -->
+            <div class="kv-list">
+                <div class="kv-row">
+                    <span class="kv-key">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                        <span>PRODUK</span>
+                    </span>
+                    <span id="resProduct" class="kv-val">- (Menunggu input ID)</span>
+                </div>
+
+                <div class="kv-row">
+                    <span class="kv-key">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <span>TANGGAL ORDER</span>
+                    </span>
+                    <span id="resOrderDate" class="kv-val">-</span>
+                </div>
+
+                <div class="kv-row">
+                    <span class="kv-key">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                        <span>MASA AKTIF GARANSI</span>
+                    </span>
+                    <span id="resWarranty" class="kv-val">-</span>
+                </div>
+            </div>
+
+            <!-- Extra Result Details -->
+            <div id="resultExtra" class="result-extra hidden">
+                <div class="meta-grid">
+                    <div class="meta-box">
+                        <p class="meta-label">Tgl Expired</p>
+                        <p id="resExpireDate" class="meta-value">-</p>
+                    </div>
+                    <div class="meta-box">
+                        <p class="meta-label">Sisa Durasi</p>
+                        <p id="resDuration" class="meta-value">-</p>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-brandPurpleLight p-3.5 rounded-2xl border border-brandPurple/10">
-                        <p class="text-[10px] font-bold text-brandPurple uppercase tracking-wider mb-1">Sisa Durasi</p>
-                        <p id="resDuration" class="font-extrabold text-xl text-darkText">-</p>
-                    </div>
-                    <div id="warrantyBox" class="bg-green-50 p-3.5 rounded-2xl border border-green-100">
-                        <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Garansi</p>
-                        <p id="resWarranty" class="font-extrabold text-sm text-darkText mt-1 flex items-center gap-1"></p>
-                    </div>
-                </div>
-
-                <a href="#" id="ctaBtn" target="_blank" class="w-full mt-2 py-3.5 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-300 shadow-md transform hover:-translate-y-1">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                <a href="#" id="ctaBtn" target="_blank" rel="noopener noreferrer" class="cta-btn cta-active">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                    </svg>
                     <span id="ctaText">Klaim Garansi / Bantuan</span>
                 </a>
             </div>
-        </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="page-footer">
+            Butuh bantuan?
+            <a href="https://wa.me/6281299961001" target="_blank" rel="noopener noreferrer">
+                Hubungi Customer Service
+            </a>
+        </footer>
+
     </main>
 
     <script>
@@ -106,10 +669,10 @@
         function playSound(type) {
             if (!audioCtx) audioCtx = new AudioContext();
             if (audioCtx.state === 'suspended') audioCtx.resume();
-            
+
             const oscillator = audioCtx.createOscillator();
             const gainNode = audioCtx.createGain();
-            
+
             if (type === 'pop') {
                 oscillator.type = 'sine';
                 oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
@@ -119,14 +682,14 @@
                 oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
                 oscillator.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
             }
-            
+
             gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
             gainNode.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.02);
             gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
-            
+
             oscillator.connect(gainNode);
             gainNode.connect(audioCtx.destination);
-            
+
             oscillator.start(audioCtx.currentTime);
             oscillator.stop(audioCtx.currentTime + 0.2);
         }
@@ -135,61 +698,96 @@
         function parseIndonesianDate(dateStr) {
             if (!dateStr) return new Date(NaN);
             dateStr = dateStr.trim();
-            
-            // Cek jika menggunakan garis miring (contoh: 13/10/2026)
+
             if (dateStr.includes('/')) {
                 const parts = dateStr.split('/');
                 if (parts.length === 3) {
-                    // Terjemahkan DD/MM/YYYY menjadi standar sistem YYYY-MM-DD
                     return new Date(`${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}T00:00:00`);
                 }
             }
-            // Fallback ke pembacaan standar
             return new Date(dateStr);
         }
 
-        // Format tanggal untuk tampilan UI
         function formatDateStr(dateStr) {
             const date = parseIndonesianDate(dateStr);
-            if(isNaN(date.getTime())) return dateStr;
+            if (isNaN(date.getTime())) return dateStr;
             return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
         }
 
         const form = document.getElementById('checkForm');
         const input = document.getElementById('orderId');
         const submitBtn = document.getElementById('submitBtn');
-        const loading = document.getElementById('loadingState');
-        const result = document.getElementById('resultState');
+        const statusBarText = document.getElementById('statusBarText');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const statusDot = document.getElementById('statusDot');
+        const resultExtra = document.getElementById('resultExtra');
+        const badge = document.getElementById('resStatusBadge');
+        const closeBtn = document.getElementById('closeBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
 
-        const sheetId = '1cl4CF0KJWAvqFsm98UkFeMkgGQWqQzs47MpCzWR7Zm8'; 
+        const sheetId = '1cl4CF0KJWAvqFsm98UkFeMkgGQWqQzs47MpCzWR7Zm8';
         const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv`;
         const phoneNumber = '6281299961001'; // Nomor WA Admin
+
+        function resetToIdle() {
+            input.value = '';
+            statusBarText.textContent = 'Menunggu input ID Order...';
+            statusBarText.className = 'status-text';
+            loadingSpinner.classList.add('hidden');
+            statusDot.className = 'status-dot';
+            statusDot.classList.remove('hidden');
+            badge.classList.add('hidden');
+            resultExtra.classList.add('hidden');
+            document.getElementById('resProduct').textContent = '- (Menunggu input ID)';
+            document.getElementById('resOrderDate').textContent = '-';
+            document.getElementById('resWarranty').textContent = '-';
+            document.getElementById('resWarranty').className = 'kv-val';
+        }
+
+        closeBtn.addEventListener('click', () => {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                resetToIdle();
+            }
+        });
+
+        refreshBtn.addEventListener('click', () => {
+            if (input.value.trim()) {
+                form.dispatchEvent(new Event('submit', { cancelable: true }));
+            } else {
+                resetToIdle();
+            }
+        });
 
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             const orderId = input.value.trim().toUpperCase();
-            if(!orderId) return;
+            if (!orderId) return;
 
             playSound('pop');
 
-            result.classList.add('hidden');
-            loading.classList.remove('hidden');
+            resultExtra.classList.add('hidden');
+            badge.classList.add('hidden');
+            statusDot.classList.add('hidden');
+            loadingSpinner.classList.remove('hidden');
+            statusBarText.textContent = 'Menarik data dari database...';
+            statusBarText.className = 'status-text';
             input.disabled = true;
             submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-50');
 
             fetch(sheetUrl)
                 .then(res => {
-                    if(!res.ok) throw new Error("Gagal terhubung");
+                    if (!res.ok) throw new Error('Gagal terhubung');
                     return res.text();
                 })
                 .then(csvText => {
                     const rows = csvText.split('\n');
                     let foundData = null;
-                    
-                    for(let i = 1; i < rows.length; i++) {
+
+                    for (let i = 1; i < rows.length; i++) {
                         const cols = rows[i].split(',').map(c => c.replace(/(^"|"$)/g, '').trim());
-                        if(cols[0] && cols[0].toUpperCase() === orderId) {
+                        if (cols[0] && cols[0].toUpperCase() === orderId) {
                             foundData = {
                                 id: cols[0],
                                 produk: cols[1],
@@ -200,21 +798,21 @@
                         }
                     }
 
-                    loading.classList.add('hidden');
+                    loadingSpinner.classList.add('hidden');
+                    statusDot.classList.remove('hidden');
                     input.disabled = false;
                     submitBtn.disabled = false;
-                    submitBtn.classList.remove('opacity-50');
 
-                    if(foundData) {
+                    if (foundData) {
                         const tglExpired = parseIndonesianDate(foundData.tgl_expired);
                         const today = new Date();
-                        today.setHours(0,0,0,0);
-                        
+                        today.setHours(0, 0, 0, 0);
+
                         let remainingDays = 0;
                         let isActive = false;
-                        
-                        if(!isNaN(tglExpired.getTime())) {
-                            tglExpired.setHours(0,0,0,0);
+
+                        if (!isNaN(tglExpired.getTime())) {
+                            tglExpired.setHours(0, 0, 0, 0);
                             const timeDiff = tglExpired.getTime() - today.getTime();
                             remainingDays = Math.ceil(timeDiff / (1000 * 3600 * 24));
                             isActive = remainingDays >= 0;
@@ -223,64 +821,86 @@
                         document.getElementById('resProduct').textContent = foundData.produk;
                         document.getElementById('resOrderDate').textContent = formatDateStr(foundData.tgl_order);
                         document.getElementById('resExpireDate').textContent = formatDateStr(foundData.tgl_expired);
-                        document.getElementById('resDuration').innerHTML = `${remainingDays}<span class="text-sm font-semibold text-gray-500 ml-1">Hari</span>`;
+                        document.getElementById('resDuration').textContent = `${remainingDays} Hari`;
 
-                        const badge = document.getElementById('resStatusBadge');
-                        const warrantyBox = document.getElementById('warrantyBox');
                         const warrantyText = document.getElementById('resWarranty');
                         const ctaBtn = document.getElementById('ctaBtn');
                         const ctaText = document.getElementById('ctaText');
-
                         const isWarrantyActive = isActive && (remainingDays > 5);
 
-                        if (isActive) {
-                            playSound('pop'); 
-                            badge.className = 'px-3 py-1 text-[11px] font-extrabold rounded-md flex items-center gap-1.5 uppercase tracking-wider bg-brandLime text-darkText';
-                            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-darkText animate-pulse"></span> AKTIF`;
+                        badge.classList.remove('hidden');
 
-                            if(isWarrantyActive) {
-                                warrantyBox.className = 'bg-green-50 p-3.5 rounded-2xl border border-green-100';
-                                warrantyText.className = 'font-extrabold text-sm text-green-700 mt-1 flex items-center gap-1';
-                                warrantyText.innerHTML = `<svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> Tersedia`;
+                        if (isActive) {
+                            playSound('pop');
+                            badge.className = 'badge badge-active';
+                            badge.textContent = 'AKTIF';
+
+                            statusBarText.textContent = `Pesanan ${foundData.id} aktif (${remainingDays} hari lagi)`;
+                            statusBarText.className = 'status-text status-text-active';
+                            statusDot.className = 'status-dot dot-active';
+
+                            if (isWarrantyActive) {
+                                warrantyText.className = 'kv-val val-green';
+                                warrantyText.textContent = 'Tersedia';
                             } else {
-                                warrantyBox.className = 'bg-orange-50 p-3.5 rounded-2xl border border-orange-100';
-                                warrantyText.className = 'font-extrabold text-sm text-orange-700 mt-1 flex items-center gap-1';
-                                warrantyText.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Hampir Habis`;
+                                warrantyText.className = 'kv-val val-amber';
+                                warrantyText.textContent = 'Hampir Habis';
                             }
 
-                            ctaBtn.className = 'w-full mt-2 py-3.5 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-300 shadow-md transform hover:-translate-y-1 bg-white border-2 border-brandPurple text-brandPurple hover:bg-brandPurpleLight';
+                            ctaBtn.className = 'cta-btn cta-active';
                             ctaText.textContent = 'Klaim Garansi / Bantuan';
                             const msg = encodeURIComponent(`Halo min, saya ingin klaim garansi atau minta bantuan untuk pesanan ${foundData.id} (${foundData.produk}).`);
                             ctaBtn.href = `https://wa.me/${phoneNumber}?text=${msg}`;
-
                         } else {
-                            playSound('error'); 
-                            badge.className = 'px-3 py-1 text-[11px] font-extrabold rounded-md flex items-center gap-1.5 uppercase tracking-wider bg-red-100 text-red-700';
-                            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> EXPIRED`;
+                            playSound('error');
+                            badge.className = 'badge badge-expired';
+                            badge.textContent = 'EXPIRED';
 
-                            warrantyBox.className = 'bg-gray-50 p-3.5 rounded-2xl border border-gray-200';
-                            warrantyText.className = 'font-extrabold text-sm text-gray-400 mt-1 flex items-center gap-1';
-                            warrantyText.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Hangus`;
+                            statusBarText.textContent = `Pesanan ${foundData.id} sudah berakhir`;
+                            statusBarText.className = 'status-text status-text-error';
+                            statusDot.className = 'status-dot dot-error';
 
-                            ctaBtn.className = 'w-full mt-2 py-3.5 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-300 shadow-md transform hover:-translate-y-1 bg-waGreen text-white hover:bg-green-600 hover:shadow-lg hover:shadow-green-500/30';
+                            warrantyText.className = 'kv-val val-red';
+                            warrantyText.textContent = 'Hangus';
+
+                            ctaBtn.className = 'cta-btn cta-expired';
                             ctaText.textContent = 'Perpanjang Langganan';
                             const msg = encodeURIComponent(`Halo min, langganan saya untuk pesanan ${foundData.id} (${foundData.produk}) sudah habis. Saya mau perpanjang.`);
                             ctaBtn.href = `https://wa.me/${phoneNumber}?text=${msg}`;
                         }
-                        result.classList.remove('hidden');
+
+                        resultExtra.classList.remove('hidden');
                     } else {
                         playSound('error');
-                        alert('Order ID tidak ditemukan!');
+                        statusBarText.textContent = `Order ID "${orderId}" tidak ditemukan`;
+                        statusBarText.className = 'status-text status-text-error';
+                        statusDot.className = 'status-dot dot-error';
+                        document.getElementById('resProduct').textContent = '- (Tidak ditemukan)';
+                        document.getElementById('resOrderDate').textContent = '-';
+                        document.getElementById('resWarranty').textContent = '-';
+                        document.getElementById('resWarranty').className = 'kv-val';
                     }
                 })
-                .catch(err => {
-                    loading.classList.add('hidden');
+                .catch(() => {
+                    loadingSpinner.classList.add('hidden');
+                    statusDot.classList.remove('hidden');
                     input.disabled = false;
                     submitBtn.disabled = false;
-                    submitBtn.classList.remove('opacity-50');
                     playSound('error');
-                    alert('Gagal mengambil data.');
+                    statusBarText.textContent = 'Gagal mengambil data dari database.';
+                    statusBarText.className = 'status-text status-text-error';
+                    statusDot.className = 'status-dot dot-error';
                 });
+        });
+
+        // Auto-cek jika URL memiliki parameter ?id=KODE_ORDER
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const idParam = params.get('id');
+            if (idParam && idParam.trim()) {
+                input.value = idParam.trim().toUpperCase();
+                form.dispatchEvent(new Event('submit', { cancelable: true }));
+            }
         });
     </script>
 </body>
