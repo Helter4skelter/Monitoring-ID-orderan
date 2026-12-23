@@ -33,7 +33,7 @@
       padding-bottom: 40px;
     }
 
-    /* Sticky Top Bar (sama seperti index.html) */
+    /* Sticky Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -118,7 +118,7 @@
       gap: 16px;
     }
 
-    /* Surface Cards (sama seperti index.html) */
+    /* Surface Cards */
     .surface-card {
       background: linear-gradient(180deg, rgba(20, 31, 46, 0.88) 0%, rgba(14, 22, 34, 0.94) 100%);
       backdrop-filter: blur(14px);
@@ -481,9 +481,17 @@
       </div>
 
       <div class="form-group">
+        <label class="field-label" for="namaCustomer">NAMA CUSTOMER (OPSIONAL)</label>
+        <div class="input-shell">
+          <input type="text" id="namaCustomer" placeholder="Contoh: Hanzy" autocomplete="off" />
+        </div>
+        <span class="hint">Hanya untuk sapaan di pesan WhatsApp</span>
+      </div>
+
+      <div class="form-group">
         <label class="field-label" for="produk">NAMA PRODUK</label>
         <div class="input-shell">
-          <input type="text" id="produk" placeholder="Contoh: GPT Plus / Capcut PRO 1 Bulan" autocomplete="off" />
+          <input type="text" id="produk" placeholder="Contoh: Canva PRO 1 Bulan" autocomplete="off" />
         </div>
       </div>
 
@@ -613,7 +621,6 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    // Ubah segala format tanggal (termasuk "Fri Jan 22 2027 00:00:00 GMT+0800...") jadi Date object
     function parseAnyDate(val) {
       if (!val) return null;
       const str = String(val).trim();
@@ -675,13 +682,20 @@
     }
 
     function buildWaLink(order) {
+      const nama = (order.nama || '').trim();
+      const sapaan = nama ? `Halo Kak ${nama}! 👋` : `Halo Kak! 👋`;
+
       const text =
-        `Terima kasih sudah order di Reztroid Store!\n\n` +
-        `ID Order: ${order.id}\n` +
-        `Produk: ${order.produk}\n` +
-        `Tgl Order: ${formatShortDate(order.tglOrder)}\n` +
-        `Expired / Garansi: ${formatShortDate(order.tglExpired)}\n\n` +
-        `Simpan ID Order ini untuk cek masa aktif atau klaim garansi ya.`;
+        `${sapaan}\n\n` +
+        `Terima kasih banyak ya sudah order *${order.produk}* di kami! Pesanannya sudah aktif dan siap digunakan. 🎉\n\n` +
+        `Oh iya, sekarang kamu bisa cek sisa durasi langganan dan status garansi secara mandiri 24 jam lewat website kami di sini:\n` +
+        `🌐 https://monitoringorder.vercel.app\n\n` +
+        `Jangan lupa simpan ID Order kamu ya:\n` +
+        `📌 *${order.id}*\n\n` +
+        `*⚠️ Catatan Penting:*\n\n` +
+        `1. Mohon pastikan untuk selalu mematuhi Syarat & Ketentuan (S&K) yang sudah diberikan ya, agar garansi kamu tetap aman.\n` +
+        `2. Kalau sewaktu-waktu ada kendala dengan akunnya, silakan laporkan ke admin sesegera mungkin agar dapat langsung kami bantu proses secepatnya! 👨‍💻\n\n` +
+        `_Enjoy_ layanannya, dan kalau mau perpanjang langsung chat ke sini lagi ya! ✨`;
       return `https://wa.me/?text=${encodeURIComponent(text)}`;
     }
 
@@ -702,6 +716,7 @@
 
     async function submitOrder() {
       const id = document.getElementById('orderId').value.trim();
+      const nama = document.getElementById('namaCustomer').value.trim();
       const produk = document.getElementById('produk').value.trim();
       const tglOrder = formatDisplayDate(document.getElementById('tglOrder').value);
       const tglExpired = formatDisplayDate(document.getElementById('tglExpired').value);
@@ -711,7 +726,8 @@
         return;
       }
 
-      const newOrder = { id, produk, tglOrder, tglExpired };
+      const sheetOrder = { id, produk, tglOrder, tglExpired };
+      const localOrder = { id, nama, produk, tglOrder, tglExpired };
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
@@ -721,13 +737,13 @@
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newOrder)
+          body: JSON.stringify(sheetOrder)
         });
       } catch (e) {
         console.error(e);
       }
 
-      orders.unshift(newOrder);
+      orders.unshift(localOrder);
       localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
       renderOrders();
 
@@ -735,10 +751,11 @@
       btn.textContent = 'Simpan & Kirim WhatsApp →';
       showToast('Order masuk Google Sheets!');
 
+      document.getElementById('namaCustomer').value = '';
       document.getElementById('produk').value = '';
       generateId();
 
-      window.open(buildWaLink(newOrder), '_blank');
+      window.open(buildWaLink(localOrder), '_blank');
     }
 
     async function deleteOrder(orderId) {
