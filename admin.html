@@ -21,6 +21,9 @@
       --wa-bg: rgba(16, 185, 129, 0.12);
       --wa-border: rgba(16, 185, 129, 0.35);
       --wa-text: #34d399;
+      --del-bg: rgba(239, 68, 68, 0.12);
+      --del-border: rgba(239, 68, 68, 0.35);
+      --del-text: #f87171;
     }
 
     * {
@@ -45,7 +48,6 @@
       padding: 16px;
     }
 
-    /* Top Bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -102,7 +104,6 @@
       transform: scale(0.96);
     }
 
-    /* Cards */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -150,7 +151,6 @@
       padding: 4px;
     }
 
-    /* Form */
     .form-group {
       margin-bottom: 14px;
     }
@@ -221,7 +221,6 @@
       gap: 10px;
     }
 
-    /* Duration Pills */
     .pills {
       display: flex;
       flex-wrap: wrap;
@@ -248,7 +247,6 @@
       box-shadow: 0 4px 12px var(--accent-glow);
     }
 
-    /* Script URL bar */
     .url-bar {
       display: flex;
       align-items: center;
@@ -280,7 +278,6 @@
       margin-bottom: 14px;
     }
 
-    /* Primary Submit */
     .btn-submit {
       width: 100%;
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
@@ -300,7 +297,6 @@
       cursor: not-allowed;
     }
 
-    /* Order List */
     .list-header {
       display: flex;
       justify-content: space-between;
@@ -365,7 +361,7 @@
     .order-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -374,8 +370,8 @@
       border: 1px solid var(--card-border);
       color: #cbd5e1;
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
+      padding: 5px 9px;
+      font-size: 10.5px;
       font-weight: 500;
     }
 
@@ -384,10 +380,21 @@
       border: 1px solid var(--wa-border);
       color: var(--wa-text);
       border-radius: 8px;
-      padding: 5px 9px;
+      padding: 5px 8px;
       font-size: 11px;
       font-weight: 600;
       text-decoration: none;
+      cursor: pointer;
+    }
+
+    .del-btn {
+      background: var(--del-bg);
+      border: 1px solid var(--del-border);
+      color: var(--del-text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -423,7 +430,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- Topbar -->
     <div class="topbar">
       <div class="topbar-left">
         <a href="index.html" class="icon-btn" title="Kembali">‹</a>
@@ -435,7 +441,6 @@
       <button class="btn-add-top" onclick="toggleForm(true)">+ Tambah</button>
     </div>
 
-    <!-- Form Card -->
     <div class="card" id="formCard">
       <div class="card-header">
         <div class="card-title-wrap">
@@ -446,7 +451,7 @@
       </div>
 
       <div class="form-group">
-        <label># ID Order</label>
+        <label># Kode Order</label>
         <div class="input-row">
           <input type="text" id="orderId" placeholder="RZT-261223-0001" />
           <button type="button" class="btn-auto" onclick="generateId()">⇄ Auto ID</button>
@@ -454,15 +459,9 @@
         <div class="hint">Format: RZT-YYMMDD-XXXX</div>
       </div>
 
-      <div class="grid-2 form-group">
-        <div>
-          <label>Pelanggan</label>
-          <input type="text" id="pelanggan" placeholder="Contoh: Jihan" />
-        </div>
-        <div>
-          <label>Produk</label>
-          <input type="text" id="produk" placeholder="Contoh: GPT Plus" />
-        </div>
+      <div class="form-group">
+        <label>Nama Produk</label>
+        <input type="text" id="produk" placeholder="Contoh: GPT Plus / Capcut PRO 1 Bulan" />
       </div>
 
       <div class="grid-2 form-group">
@@ -497,16 +496,15 @@
       </button>
     </div>
 
-    <!-- Order List Card -->
     <div class="card">
       <div class="list-header">
-        <h2>Daftar Order</h2>
+        <h2>Daftar Order Aktif</h2>
         <span class="list-count" id="orderCount">(0)</span>
       </div>
 
       <div class="search-box">
         <span class="search-icon">⌕</span>
-        <input type="text" id="searchInput" placeholder="Cari order / nama / produk..." oninput="renderOrders()" />
+        <input type="text" id="searchInput" placeholder="Cari kode order / produk..." oninput="renderOrders()" />
       </div>
 
       <div id="orderList">
@@ -581,12 +579,21 @@
       return `${y}-${m}-${d}`;
     }
 
-    // Format DD/MM/YYYY agar langsung terbaca oleh parseIndonesianDate() di index-9.html
     function formatDisplayDate(isoDate) {
       if (!isoDate) return '-';
       const parts = isoDate.split('-');
       if (parts.length !== 3) return isoDate;
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function isExpired(ddmmyyyy) {
+      if (!ddmmyyyy || ddmmyyyy === '-') return false;
+      const parts = String(ddmmyyyy).split('/');
+      if (parts.length !== 3) return false;
+      const expDate = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return expDate < today;
     }
 
     function generateId() {
@@ -622,7 +629,7 @@
 
     function buildWaLink(order) {
       const text =
-        `Halo ${order.pelanggan}! Terima kasih sudah order di Reztroid Store.\n\n` +
+        `Terima kasih sudah order di Reztroid Store!\n\n` +
         `ID Order: ${order.id}\n` +
         `Produk: ${order.produk}\n` +
         `Tgl Order: ${order.tglOrder}\n` +
@@ -648,17 +655,16 @@
 
     async function submitOrder() {
       const id = document.getElementById('orderId').value.trim();
-      const pelanggan = document.getElementById('pelanggan').value.trim();
       const produk = document.getElementById('produk').value.trim();
       const tglOrder = formatDisplayDate(document.getElementById('tglOrder').value);
       const tglExpired = formatDisplayDate(document.getElementById('tglExpired').value);
 
-      if (!id || !pelanggan || !produk) {
-        showToast('Lengkapi ID, Pelanggan, dan Produk');
+      if (!id || !produk) {
+        showToast('Lengkapi Kode Order dan Nama Produk');
         return;
       }
 
-      const newOrder = { id, pelanggan, produk, tglOrder, tglExpired };
+      const newOrder = { id, produk, tglOrder, tglExpired };
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
@@ -682,11 +688,31 @@
       btn.textContent = 'Simpan & Kirim WhatsApp →';
       showToast('Order masuk Google Sheets!');
 
-      document.getElementById('pelanggan').value = '';
       document.getElementById('produk').value = '';
       generateId();
 
       window.open(buildWaLink(newOrder), '_blank');
+    }
+
+    async function deleteOrder(orderId) {
+      if (!confirm(`Hapus order ${orderId} dari daftar dan Google Sheets?`)) return;
+
+      showToast('Menghapus...');
+      try {
+        await fetch(getActiveUrl(), {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id: orderId })
+        });
+      } catch (e) {
+        console.error(e);
+      }
+
+      orders = orders.filter(o => String(o.id).trim().toUpperCase() !== String(orderId).trim().toUpperCase());
+      localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+      renderOrders();
+      showToast('Order berhasil dihapus');
     }
 
     function renderOrders() {
@@ -694,15 +720,16 @@
       const listEl = document.getElementById('orderList');
 
       const filtered = orders.filter(o =>
-        String(o.id).toLowerCase().includes(q) ||
-        String(o.pelanggan).toLowerCase().includes(q) ||
-        String(o.produk).toLowerCase().includes(q)
+        !isExpired(o.tglExpired) && (
+          String(o.id).toLowerCase().includes(q) ||
+          String(o.produk).toLowerCase().includes(q)
+        )
       );
 
       document.getElementById('orderCount').textContent = `(${filtered.length})`;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">Tidak ada order yang cocok.</div>`;
+        listEl.innerHTML = `<div class="empty-state">Tidak ada order aktif yang cocok.</div>`;
         return;
       }
 
@@ -710,11 +737,12 @@
         <div class="order-item">
           <div class="order-info">
             <div class="order-id">${escapeHtml(o.id)}</div>
-            <div class="order-sub">${escapeHtml(o.pelanggan || '-')} • ${escapeHtml(o.produk)}</div>
+            <div class="order-sub">${escapeHtml(o.produk)}</div>
           </div>
           <div class="order-actions">
-            <span class="exp-badge">Exp: ${escapeHtml(o.tglExpired)}</span>
-            <a class="wa-btn" href="${buildWaLink(o)}" target="_blank">Kirim WA ↗</a>
+            <span class="exp-badge">${escapeHtml(o.tglExpired)}</span>
+            <a class="wa-btn" href="${buildWaLink(o)}" target="_blank">WA ↗</a>
+            <button type="button" class="del-btn" onclick="deleteOrder('${escapeAttr(o.id)}')" title="Hapus">✕</button>
           </div>
         </div>
       `).join('');
@@ -726,6 +754,10 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, "\\'");
     }
   </script>
 </body>
