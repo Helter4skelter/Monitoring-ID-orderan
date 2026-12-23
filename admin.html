@@ -3,191 +3,220 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Monitoring ID Orderan - Reztroid</title>
+  <title>Admin - Monitoring Order &amp; Garansi</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #070b14;
-      --card-bg: #111827;
-      --card-border: rgba(255, 255, 255, 0.08);
-      --input-bg: #0b1120;
-      --input-border: rgba(255, 255, 255, 0.12);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-blue: #2563eb;
-      --accent-glow: rgba(37, 99, 235, 0.35);
-      --wa-bg: rgba(16, 185, 129, 0.12);
-      --wa-border: rgba(16, 185, 129, 0.35);
-      --wa-text: #34d399;
-      --del-bg: rgba(239, 68, 68, 0.12);
-      --del-border: rgba(239, 68, 68, 0.35);
-      --del-text: #f87171;
-    }
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    * {
+  <style>
+    *, *::before, *::after {
       box-sizing: border-box;
+    }
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      background-color: #070D14;
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(29, 111, 235, 0.24) 0%, rgba(16, 48, 102, 0.14) 24%, rgba(7, 13, 20, 0) 56%),
+        radial-gradient(circle at 50% 100%, rgba(29, 111, 235, 0.06) 0%, rgba(7, 13, 20, 0) 45%);
+      background-attachment: fixed;
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
     }
-
     body {
-      background-color: var(--bg-dark);
-      background-image: radial-gradient(circle at 50% -10%, rgba(37, 99, 235, 0.22), transparent 55%);
-      color: var(--text-main);
-      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       padding-bottom: 40px;
     }
 
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
+    /* Sticky Top Bar (sama seperti index.html) */
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(10, 17, 26, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .topbar-inner {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 56px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 0 20px;
+      gap: 12px;
     }
-
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--card-border);
-      color: var(--text-main);
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .icon-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
       display: flex;
       align-items: center;
       justify-content: center;
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #F1F5F9;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
       text-decoration: none;
     }
-
-    .brand-title h1 {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .icon-circle-btn:hover {
+      background-color: rgba(255, 255, 255, 0.12);
     }
-
-    .brand-title p {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
+    .icon-circle-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
     }
-
     .btn-add-top {
-      background: var(--accent-blue);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 9px 16px;
-      font-size: 13px;
-      font-weight: 600;
+      background: linear-gradient(180deg, #2D84FF 0%, #1463EB 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 9999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 14px var(--accent-glow);
-      transition: 0.2s;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px rgba(20, 99, 235, 0.45);
+      flex-shrink: 0;
     }
 
-    .btn-add-top:active {
-      transform: scale(0.96);
+    /* Main Container */
+    .page-main {
+      flex: 1;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+    /* Surface Cards (sama seperti index.html) */
+    .surface-card {
+      background: linear-gradient(180deg, rgba(20, 31, 46, 0.88) 0%, rgba(14, 22, 34, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      padding: 18px 20px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 16px 36px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .card-header {
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      gap: 10px;
     }
-
     .card-title-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-
     .card-title {
-      font-size: 13px;
+      margin: 0;
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-muted);
+      color: #FFFFFF;
     }
-
     .status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background-color: #38BDF8;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16);
     }
-
     .close-btn {
       background: none;
       border: none;
-      color: var(--text-muted);
-      font-size: 18px;
+      color: #9FB0C3;
+      font-size: 20px;
+      line-height: 1;
       cursor: pointer;
-      padding: 4px;
+      padding: 2px 6px;
     }
 
+    /* Form Fields */
     .form-group {
-      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
-
-    label {
-      display: block;
+    .field-label {
       font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      color: #9FB0C3;
     }
-
     .input-row {
       display: flex;
       gap: 8px;
     }
-
-    input[type="text"],
-    input[type="date"],
-    input[type="url"] {
-      width: 100%;
-      background: var(--input-bg);
-      border: 1px solid var(--input-border);
+    .input-shell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: rgba(9, 15, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: 12px;
-      padding: 12px 14px;
-      color: var(--text-main);
-      font-size: 14px;
+      height: 46px;
+      padding: 0 12px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      width: 100%;
+    }
+    .input-shell:focus-within {
+      border-color: #3B82F6;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25), 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+    .input-shell input {
+      width: 100%;
+      background: transparent;
+      border: none;
       outline: none;
-      transition: border-color 0.2s;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 0;
     }
-
-    input:focus {
-      border-color: var(--accent-blue);
+    .input-shell input::placeholder {
+      color: #8A99AD;
+      font-weight: 500;
     }
-
     input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(0.8);
       cursor: pointer;
@@ -195,24 +224,23 @@
 
     .hint {
       font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 6px;
+      color: #8A99AD;
     }
 
     .btn-auto {
       flex-shrink: 0;
-      background: var(--accent-blue);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
+      height: 46px;
       padding: 0 14px;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #2D84FF 0%, #1463EB 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 12px var(--accent-glow);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 14px rgba(20, 99, 235, 0.4);
+      white-space: nowrap;
     }
 
     .grid-2 {
@@ -221,188 +249,172 @@
       gap: 10px;
     }
 
+    /* Pills */
     .pills {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 12px 0 14px;
     }
-
     .pill {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--input-border);
-      color: var(--text-muted);
-      border-radius: 999px;
+      background: rgba(9, 15, 24, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #9FB0C3;
+      border-radius: 9999px;
       padding: 7px 13px;
+      font-family: inherit;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      transition: 0.2s ease;
     }
-
     .pill.active {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-      color: #fff;
-      box-shadow: 0 4px 12px var(--accent-glow);
+      background: linear-gradient(180deg, #2D84FF 0%, #1463EB 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(20, 99, 235, 0.4);
     }
 
+    /* Script URL bar */
     .url-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 14px;
+      color: #9FB0C3;
       gap: 8px;
     }
-
     .url-bar span {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .url-edit-btn {
       background: none;
       border: none;
-      color: #60a5fa;
+      color: #60A5FA;
+      font-family: inherit;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
     }
-
     #urlInputWrap {
       display: none;
-      margin-bottom: 14px;
     }
 
-    .btn-submit {
+    /* Primary Button */
+    .btn-primary {
       width: 100%;
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 8px 20px var(--accent-glow);
-      transition: 0.2s;
-    }
-
-    .btn-submit:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .list-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .list-header h2 {
-      font-size: 15px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #2D84FF 0%, #1463EB 100%);
+      color: #FFFFFF;
+      font-family: inherit;
       font-weight: 700;
+      font-size: 14.5px;
+      letter-spacing: 0.01em;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 8px 24px rgba(20, 99, 235, 0.48);
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
     }
 
+    /* Order List */
     .list-count {
-      font-size: 13px;
-      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      color: #9FB0C3;
     }
-
-    .search-box {
-      position: relative;
-      margin-bottom: 12px;
+    .order-list {
+      display: flex;
+      flex-direction: column;
     }
-
-    .search-box input {
-      padding-left: 36px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
     .order-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 13px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 12px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
-
+    .order-item:first-child {
+      border-top: none;
+      padding-top: 2px;
+    }
     .order-item:last-child {
-      border-bottom: none;
       padding-bottom: 2px;
     }
-
-    .order-info .order-id {
+    .order-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .order-id {
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-
-    .order-info .order-sub {
+    .order-sub {
       font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 3px;
+      color: #9FB0C3;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-
     .order-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
-
     .exp-badge {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--card-border);
-      color: #cbd5e1;
-      border-radius: 999px;
-      padding: 5px 9px;
+      background-color: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6EE7B7;
+      border-radius: 9999px;
+      padding: 4px 9px;
       font-size: 10.5px;
-      font-weight: 500;
+      font-weight: 700;
+      white-space: nowrap;
     }
-
     .wa-btn {
-      background: var(--wa-bg);
-      border: 1px solid var(--wa-border);
-      color: var(--wa-text);
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 4px 8px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-decoration: none;
-      cursor: pointer;
+      white-space: nowrap;
     }
-
     .del-btn {
-      background: var(--del-bg);
-      border: 1px solid var(--del-border);
-      color: var(--del-text);
+      background-color: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      color: #FCA5A5;
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 4px 8px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
-
     .empty-state {
       text-align: center;
-      padding: 20px 0;
+      padding: 18px 0;
       font-size: 13px;
-      color: var(--text-muted);
+      color: #9FB0C3;
     }
 
     .toast {
@@ -410,68 +422,83 @@
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1e293b;
-      border: 1px solid var(--accent-blue);
-      color: #fff;
+      background: rgba(14, 22, 34, 0.96);
+      border: 1px solid #3B82F6;
+      color: #FFFFFF;
       padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: 0.3s;
+      transition: opacity 0.25s ease;
       z-index: 99;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
-
     .toast.show {
       opacity: 1;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <div class="topbar-left">
-        <a href="index.html" class="icon-btn" title="Kembali">‹</a>
-        <div class="brand-title">
-          <h1>Monitoring ID Orderan</h1>
-          <p>Reztroid / WhatsApp Monitor</p>
-        </div>
-      </div>
-      <button class="btn-add-top" onclick="toggleForm(true)">+ Tambah</button>
-    </div>
 
-    <div class="card" id="formCard">
-      <div class="card-header">
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="index.html" class="icon-circle-btn" aria-label="Kembali">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </a>
+        <span class="topbar-title">Admin Order</span>
+      </div>
+      <button type="button" class="btn-add-top" onclick="toggleForm(true)">+ Tambah</button>
+    </div>
+  </header>
+
+  <main class="page-main">
+
+    <!-- Card 1: Form Tambah Order -->
+    <section class="surface-card" id="formCard">
+      <div class="card-head">
         <div class="card-title-wrap">
-          <span class="card-title">Tambah Order Baru</span>
+          <h2 class="card-title">Tambah Order Baru</h2>
           <span class="status-dot"></span>
         </div>
-        <button class="close-btn" onclick="toggleForm(false)" title="Tutup">×</button>
+        <button type="button" class="close-btn" onclick="toggleForm(false)" aria-label="Tutup">×</button>
       </div>
 
       <div class="form-group">
-        <label># Kode Order</label>
+        <label class="field-label" for="orderId"># KODE ORDER</label>
         <div class="input-row">
-          <input type="text" id="orderId" placeholder="RZT-261223-0001" />
+          <div class="input-shell">
+            <input type="text" id="orderId" placeholder="RZT-261223-0001" autocomplete="off" />
+          </div>
           <button type="button" class="btn-auto" onclick="generateId()">⇄ Auto ID</button>
         </div>
-        <div class="hint">Format: RZT-YYMMDD-XXXX</div>
+        <span class="hint">Format: RZT-YYMMDD-XXXX</span>
       </div>
 
       <div class="form-group">
-        <label>Nama Produk</label>
-        <input type="text" id="produk" placeholder="Contoh: GPT Plus / Capcut PRO 1 Bulan" />
+        <label class="field-label" for="produk">NAMA PRODUK</label>
+        <div class="input-shell">
+          <input type="text" id="produk" placeholder="Contoh: GPT Plus / Capcut PRO 1 Bulan" autocomplete="off" />
+        </div>
       </div>
 
-      <div class="grid-2 form-group">
-        <div>
-          <label>Tanggal Order</label>
-          <input type="date" id="tglOrder" onchange="updateExpiredFromActivePill()" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="field-label" for="tglOrder">TGL ORDER</label>
+          <div class="input-shell">
+            <input type="date" id="tglOrder" onchange="updateExpiredFromActivePill()" />
+          </div>
         </div>
-        <div>
-          <label>Tanggal Expired</label>
-          <input type="date" id="tglExpired" />
+        <div class="form-group">
+          <label class="field-label" for="tglExpired">TGL EXPIRED</label>
+          <div class="input-shell">
+            <input type="date" id="tglExpired" />
+          </div>
         </div>
       </div>
 
@@ -487,31 +514,35 @@
         <button type="button" class="url-edit-btn" onclick="toggleUrlInput()">Ubah URL</button>
       </div>
 
-      <div id="urlInputWrap">
+      <div id="urlInputWrap" class="input-shell">
         <input type="url" id="scriptUrlInput" placeholder="Tempel URL Web App (/exec) di sini..." onchange="saveScriptUrl()" />
       </div>
 
-      <button type="button" class="btn-submit" id="submitBtn" onclick="submitOrder()">
-        Simpan &amp; Kirim WhatsApp →
+      <button type="button" class="btn-primary" id="submitBtn" onclick="submitOrder()">
+        <span>Simpan &amp; Kirim WhatsApp →</span>
       </button>
-    </div>
+    </section>
 
-    <div class="card">
-      <div class="list-header">
-        <h2>Daftar Order Aktif</h2>
+    <!-- Card 2: Daftar Order Aktif -->
+    <section class="surface-card">
+      <div class="card-head">
+        <h2 class="card-title">Daftar Order Aktif</h2>
         <span class="list-count" id="orderCount">(0)</span>
       </div>
 
-      <div class="search-box">
-        <span class="search-icon">⌕</span>
+      <div class="input-shell">
+        <svg width="16" height="16" fill="none" stroke="#8A99AD" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink:0">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+        </svg>
         <input type="text" id="searchInput" placeholder="Cari kode order / produk..." oninput="renderOrders()" />
       </div>
 
-      <div id="orderList">
+      <div class="order-list" id="orderList">
         <div class="empty-state">Memuat data order...</div>
       </div>
-    </div>
-  </div>
+    </section>
+
+  </main>
 
   <div class="toast" id="toast">Tersimpan!</div>
 
@@ -546,21 +577,18 @@
     });
 
     function toggleForm(show) {
-      document.getElementById('formCard').style.display = show ? 'block' : 'none';
+      document.getElementById('formCard').style.display = show ? 'flex' : 'none';
     }
 
     function toggleUrlInput() {
       const wrap = document.getElementById('urlInputWrap');
-      wrap.style.display = wrap.style.display === 'block' ? 'none' : 'block';
+      wrap.style.display = wrap.style.display === 'flex' ? 'none' : 'flex';
     }
 
     function saveScriptUrl() {
       const val = document.getElementById('scriptUrlInput').value.trim();
-      if (!val) {
-        localStorage.removeItem(STORAGE_KEY_URL);
-      } else {
-        localStorage.setItem(STORAGE_KEY_URL, val);
-      }
+      if (!val) localStorage.removeItem(STORAGE_KEY_URL);
+      else localStorage.setItem(STORAGE_KEY_URL, val);
       const active = getActiveUrl();
       updateUrlStatus(active);
       showToast('URL Apps Script diperbarui');
@@ -568,8 +596,7 @@
     }
 
     function updateUrlStatus(url) {
-      const el = document.getElementById('urlStatusText');
-      el.textContent = '✓ Script URL: ...' + url.slice(-16) + ' (Terhubung)';
+      document.getElementById('urlStatusText').textContent = '✓ Script URL: ...' + url.slice(-14) + ' (Terhubung)';
     }
 
     function toInputDate(date) {
@@ -586,11 +613,31 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    function isExpired(ddmmyyyy) {
-      if (!ddmmyyyy || ddmmyyyy === '-') return false;
-      const parts = String(ddmmyyyy).split('/');
-      if (parts.length !== 3) return false;
-      const expDate = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+    // Ubah segala format tanggal (termasuk "Fri Jan 22 2027 00:00:00 GMT+0800...") jadi Date object
+    function parseAnyDate(val) {
+      if (!val) return null;
+      const str = String(val).trim();
+      if (str.includes('/')) {
+        const parts = str.split('/');
+        if (parts.length === 3) {
+          const d = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+          if (!isNaN(d.getTime())) return d;
+        }
+      }
+      const parsed = new Date(str);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function formatShortDate(val) {
+      const d = parseAnyDate(val);
+      if (!d) return String(val || '-');
+      return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(d);
+    }
+
+    function isExpired(val) {
+      const expDate = parseAnyDate(val);
+      if (!expDate) return false;
+      expDate.setHours(0, 0, 0, 0);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       return expDate < today;
@@ -632,8 +679,8 @@
         `Terima kasih sudah order di Reztroid Store!\n\n` +
         `ID Order: ${order.id}\n` +
         `Produk: ${order.produk}\n` +
-        `Tgl Order: ${order.tglOrder}\n` +
-        `Expired / Garansi: ${order.tglExpired}\n\n` +
+        `Tgl Order: ${formatShortDate(order.tglOrder)}\n` +
+        `Expired / Garansi: ${formatShortDate(order.tglExpired)}\n\n` +
         `Simpan ID Order ini untuk cek masa aktif atau klaim garansi ya.`;
       return `https://wa.me/?text=${encodeURIComponent(text)}`;
     }
@@ -740,7 +787,7 @@
             <div class="order-sub">${escapeHtml(o.produk)}</div>
           </div>
           <div class="order-actions">
-            <span class="exp-badge">${escapeHtml(o.tglExpired)}</span>
+            <span class="exp-badge">${escapeHtml(formatShortDate(o.tglExpired))}</span>
             <a class="wa-btn" href="${buildWaLink(o)}" target="_blank">WA ↗</a>
             <button type="button" class="del-btn" onclick="deleteOrder('${escapeAttr(o.id)}')" title="Hapus">✕</button>
           </div>
