@@ -249,18 +249,19 @@
       gap: 10px;
     }
 
-    /* Pills */
+    /* Duration Pills + Custom Input */
     .pills {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
     .pill {
       background: rgba(9, 15, 24, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: #9FB0C3;
       border-radius: 9999px;
-      padding: 7px 13px;
+      padding: 7px 12px;
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
@@ -272,6 +273,37 @@
       border-color: rgba(255, 255, 255, 0.2);
       color: #FFFFFF;
       box-shadow: 0 4px 12px rgba(20, 99, 235, 0.4);
+    }
+    .custom-days-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(9, 15, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 9999px;
+      padding: 0 12px;
+      height: 32px;
+    }
+    .custom-days-wrap:focus-within {
+      border-color: #3B82F6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+    }
+    .custom-days-wrap input {
+      width: 48px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 0;
+    }
+    .custom-days-wrap span {
+      font-size: 11px;
+      color: #9FB0C3;
+      font-weight: 600;
     }
 
     /* Script URL bar */
@@ -470,14 +502,22 @@
       </div>
 
       <div class="form-group">
+        <label class="field-label" for="produk">NAMA PRODUK</label>
+        <div class="input-shell">
+          <input type="text" id="produk" placeholder="Contoh: Canva PRO 1 Bulan" autocomplete="off" oninput="onProductInput()" />
+        </div>
+        <span class="hint">Kode Order otomatis mengikuti nama produk</span>
+      </div>
+
+      <div class="form-group">
         <label class="field-label" for="orderId"># KODE ORDER</label>
         <div class="input-row">
           <div class="input-shell">
-            <input type="text" id="orderId" placeholder="RZT-261223-0001" autocomplete="off" />
+            <input type="text" id="orderId" placeholder="RZT-CV318" autocomplete="off" />
           </div>
-          <button type="button" class="btn-auto" onclick="generateId()">⇄ Auto ID</button>
+          <button type="button" class="btn-auto" onclick="generateIdFromProduct()">⇄ Auto ID</button>
         </div>
-        <span class="hint">Format: RZT-YYMMDD-XXXX</span>
+        <span class="hint">Format: RZT-[KODE][URUTAN]</span>
       </div>
 
       <div class="form-group">
@@ -488,18 +528,11 @@
         <span class="hint">Hanya untuk sapaan di pesan WhatsApp</span>
       </div>
 
-      <div class="form-group">
-        <label class="field-label" for="produk">NAMA PRODUK</label>
-        <div class="input-shell">
-          <input type="text" id="produk" placeholder="Contoh: Canva PRO 1 Bulan" autocomplete="off" />
-        </div>
-      </div>
-
       <div class="grid-2">
         <div class="form-group">
           <label class="field-label" for="tglOrder">TGL ORDER</label>
           <div class="input-shell">
-            <input type="date" id="tglOrder" onchange="updateExpiredFromActivePill()" />
+            <input type="date" id="tglOrder" onchange="updateExpiredFromDays()" />
           </div>
         </div>
         <div class="form-group">
@@ -510,11 +543,18 @@
         </div>
       </div>
 
-      <div class="pills">
-        <button type="button" class="pill" data-days="7" onclick="setDuration(7, this)">+7 Hari</button>
-        <button type="button" class="pill active" data-days="30" onclick="setDuration(30, this)">+30 Hari</button>
-        <button type="button" class="pill" data-days="90" onclick="setDuration(90, this)">+90 Hari</button>
-        <button type="button" class="pill" data-days="365" onclick="setDuration(365, this)">+1 Tahun</button>
+      <div class="form-group">
+        <label class="field-label">DURASI (PILIH ATAU KETIK ANGKA)</label>
+        <div class="pills">
+          <button type="button" class="pill" data-days="7" onclick="setDuration(7, this)">+7</button>
+          <button type="button" class="pill active" data-days="30" onclick="setDuration(30, this)">+30</button>
+          <button type="button" class="pill" data-days="90" onclick="setDuration(90, this)">+90</button>
+          <button type="button" class="pill" data-days="365" onclick="setDuration(365, this)">+365</button>
+          <div class="custom-days-wrap">
+            <input type="number" id="customDays" min="1" value="30" placeholder="Hari" oninput="onCustomDaysInput()" />
+            <span>hari</span>
+          </div>
+        </div>
       </div>
 
       <div class="url-bar">
@@ -559,6 +599,28 @@
     const STORAGE_KEY_URL = 'rzt_gas_url';
     const STORAGE_KEY_ORDERS = 'rzt_orders_cache';
 
+    // Kamus Singkatan Produk Reztroid
+    const PRODUCT_CODES = [
+      { keys: ['capcut', 'cc'], code: (text) => text.includes('sharing') ? 'CAS' : (text.includes('private') ? 'CAP' : 'CA') },
+      { keys: ['canva'], code: () => 'CV' },
+      { keys: ['chatgpt', 'gpt'], code: () => 'GPT' },
+      { keys: ['netflix'], code: () => 'NET' },
+      { keys: ['disney'], code: () => 'DN' },
+      { keys: ['apple music'], code: () => 'AP' },
+      { keys: ['spotify'], code: () => 'SP' },
+      { keys: ['youtube', 'yt'], code: () => 'YT' },
+      { keys: ['gemini'], code: () => 'GM' },
+      { keys: ['viu'], code: () => 'VIU' },
+      { keys: ['prime'], code: () => 'PV' },
+      { keys: ['zoom'], code: () => 'ZM' },
+      { keys: ['alight motion', 'alight'], code: () => 'AM' },
+      { keys: ['wink'], code: () => 'WK' },
+      { keys: ['bilibili'], code: () => 'BL' },
+      { keys: ['wetv'], code: () => 'WT' },
+      { keys: ['iqiyi'], code: () => 'IQ' },
+      { keys: ['vidio'], code: () => 'VD' }
+    ];
+
     let orders = [];
     let activeDays = 30;
 
@@ -570,7 +632,6 @@
       const today = new Date();
       document.getElementById('tglOrder').value = toInputDate(today);
       setDuration(30, document.querySelector('.pill[data-days="30"]'));
-      generateId();
 
       const currentUrl = getActiveUrl();
       document.getElementById('scriptUrlInput').value = currentUrl;
@@ -581,6 +642,7 @@
         try { orders = JSON.parse(cached); } catch (e) {}
       }
       renderOrders();
+      generateIdFromProduct();
       fetchOrdersFromSheet(currentUrl);
     });
 
@@ -650,23 +712,73 @@
       return expDate < today;
     }
 
-    function generateId() {
-      const now = new Date();
-      const yy = String(now.getFullYear()).slice(-2);
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      const rand = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById('orderId').value = `RZT-${yy}${mm}${dd}-${rand}`;
+    // Ambil singkatan kode produk dari nama aplikasi
+    function getProductCode(productName) {
+      const clean = String(productName || '').trim().toLowerCase();
+      if (!clean) return 'ORD';
+
+      for (const item of PRODUCT_CODES) {
+        if (item.keys.some(k => clean.includes(k))) {
+          return item.code(clean);
+        }
+      }
+
+      // Fallback otomatis jika produk belum ada di kamus
+      const words = clean.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+      if (words.length >= 2) {
+        return (words[0][0] + words[1][0]).toUpperCase();
+      }
+      return words[0].slice(0, 3).toUpperCase();
+    }
+
+    // Cari nomor urut terbesar dari semua order RZT-XXX dan tambah +1
+    function getNextSequenceNumber() {
+      let maxNum = 317; // Baseline sesuai data terakhir
+      for (const o of orders) {
+        const idStr = String(o.id || '').toUpperCase().trim();
+        const match = idStr.match(/(\d+)$/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          // Hanya hitung nomor urut wajar (< 10000), abaikan angka acak/tanggal
+          if (num > maxNum && num < 10000) {
+            maxNum = num;
+          }
+        }
+      }
+      return maxNum + 1;
+    }
+
+    function onProductInput() {
+      generateIdFromProduct();
+    }
+
+    function generateIdFromProduct() {
+      const produk = document.getElementById('produk').value.trim();
+      const code = getProductCode(produk);
+      const nextNum = getNextSequenceNumber();
+      document.getElementById('orderId').value = `RZT-${code}${nextNum}`;
     }
 
     function setDuration(days, btn) {
       activeDays = days;
+      document.getElementById('customDays').value = days;
       document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      updateExpiredFromActivePill();
+      updateExpiredFromDays();
     }
 
-    function updateExpiredFromActivePill() {
+    function onCustomDaysInput() {
+      const val = parseInt(document.getElementById('customDays').value, 10);
+      if (!isNaN(val) && val > 0) {
+        activeDays = val;
+        document.querySelectorAll('.pill').forEach(p => {
+          p.classList.toggle('active', parseInt(p.dataset.days, 10) === val);
+        });
+        updateExpiredFromDays();
+      }
+    }
+
+    function updateExpiredFromDays() {
       const startVal = document.getElementById('tglOrder').value;
       if (!startVal) return;
       const startDate = new Date(startVal);
@@ -714,6 +826,7 @@
           orders = json.orders;
           localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
           renderOrders();
+          generateIdFromProduct();
         }
       } catch (e) {
         console.log('Gagal sinkronisasi:', e);
@@ -722,14 +835,14 @@
     }
 
     async function submitOrder() {
-      const id = document.getElementById('orderId').value.trim();
+      const id = document.getElementById('orderId').value.trim().toUpperCase();
       const nama = document.getElementById('namaCustomer').value.trim();
       const produk = document.getElementById('produk').value.trim();
       const tglOrder = formatDisplayDate(document.getElementById('tglOrder').value);
       const tglExpired = formatDisplayDate(document.getElementById('tglExpired').value);
 
       if (!id || !produk) {
-        showToast('Lengkapi Kode Order dan Nama Produk');
+        showToast('Lengkapi Nama Produk dan Kode Order');
         return;
       }
 
@@ -760,7 +873,7 @@
 
       document.getElementById('namaCustomer').value = '';
       document.getElementById('produk').value = '';
-      generateId();
+      generateIdFromProduct();
 
       window.open(buildWaLink(localOrder), '_blank');
     }
@@ -783,6 +896,7 @@
       orders = orders.filter(o => String(o.id).trim().toUpperCase() !== String(orderId).trim().toUpperCase());
       localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
       renderOrders();
+      generateIdFromProduct();
       showToast('Order berhasil dihapus');
     }
 
