@@ -683,20 +683,27 @@
 
     function buildWaLink(order) {
       const nama = (order.nama || '').trim();
-      const sapaan = nama ? `Halo Kak ${nama}! 👋` : `Halo Kak! 👋`;
+      const wave = String.fromCodePoint(0x1F44B);
+      const party = String.fromCodePoint(0x1F389);
+      const globe = String.fromCodePoint(0x1F310);
+      const pin = String.fromCodePoint(0x1F4CC);
+      const warn = String.fromCodePoint(0x26A0, 0xFE0F);
+      const spark = String.fromCodePoint(0x2728);
+
+      const sapaan = nama ? `Halo Kak ${nama}! ${wave}` : `Halo Kak! ${wave}`;
 
       const text =
         `${sapaan}\n\n` +
-        `Terima kasih banyak ya sudah order *${order.produk}* di kami! Pesanannya sudah aktif dan siap digunakan. 🎉\n\n` +
+        `Terima kasih banyak ya sudah order *${order.produk}* di kami! Pesanannya sudah aktif dan siap digunakan. ${party}\n\n` +
         `Oh iya, sekarang kamu bisa cek sisa durasi langganan dan status garansi secara mandiri 24 jam lewat website kami di sini:\n` +
-        `🌐 https://monitoringorder.vercel.app\n\n` +
+        `${globe} https://monitoringorder.vercel.app\n\n` +
         `Jangan lupa simpan ID Order kamu ya:\n` +
-        `📌 *${order.id}*\n\n` +
-        `*⚠️ Catatan Penting:*\n\n` +
+        `${pin} *${order.id}*\n\n` +
+        `*${warn} Catatan Penting:*\n\n` +
         `1. Mohon pastikan untuk selalu mematuhi Syarat & Ketentuan (S&K) yang sudah diberikan ya, agar garansi kamu tetap aman.\n` +
-        `2. Kalau sewaktu-waktu ada kendala dengan akunnya, silakan laporkan ke admin sesegera mungkin agar dapat langsung kami bantu proses secepatnya! 👨‍💻\n\n` +
-        `_Enjoy_ layanannya, dan kalau mau perpanjang langsung chat ke sini lagi ya! ✨`;
-      return `https://wa.me/?text=${encodeURIComponent(text)}`;
+        `2. Kalau sewaktu-waktu ada kendala dengan akunnya, silakan laporkan ke admin sesegera mungkin agar dapat langsung kami bantu proses secepatnya!\n\n` +
+        `_Enjoy_ layanannya, dan kalau mau perpanjang langsung chat ke sini lagi ya! ${spark}`;
+      return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     }
 
     async function fetchOrdersFromSheet(url) {
