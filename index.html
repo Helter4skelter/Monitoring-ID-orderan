@@ -90,7 +90,7 @@
             display: block;
         }
 
-        /* Main Container */
+        /* Main Container (Mobile Default) */
         .page-main {
             flex: 1;
             width: 100%;
@@ -492,6 +492,52 @@
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Responsive Desktop Layout (Tema & warna tetap identik) */
+        @media (min-width: 860px) {
+            .topbar-inner {
+                max-width: 960px;
+                padding: 0 24px;
+            }
+            .page-main {
+                max-width: 960px;
+                padding: 40px 24px 48px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-areas:
+                    "hero status"
+                    "form status"
+                    "footer status";
+                column-gap: 32px;
+                row-gap: 20px;
+                align-content: center;
+                align-items: start;
+            }
+            .hero {
+                grid-area: hero;
+                text-align: left;
+                padding-bottom: 0;
+            }
+            .shield-glow {
+                margin: 0 0 14px 0;
+            }
+            .hero-title {
+                font-size: 32px;
+            }
+            .form-card {
+                grid-area: form;
+            }
+            .status-card {
+                grid-area: status;
+                align-self: center;
+                padding: 24px;
+            }
+            .page-footer {
+                grid-area: footer;
+                text-align: left;
+                padding-top: 0;
+            }
+        }
     </style>
 </head>
 
@@ -548,7 +594,7 @@
         </section>
 
         <!-- Card 1: Order ID Form -->
-        <section class="surface-card">
+        <section class="surface-card form-card">
             <form id="checkForm" class="order-form">
                 <label for="orderId" class="field-label">
                     <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -584,7 +630,7 @@
         </section>
 
         <!-- Card 2: Status Pesanan -->
-        <section class="surface-card">
+        <section class="surface-card status-card">
             <div class="card-head">
                 <h2 class="card-title">Status Pesanan</h2>
                 <span id="resStatusBadge" class="badge hidden"></span>
