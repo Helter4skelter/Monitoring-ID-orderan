@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Admin - Monitoring Order &amp; Garansi</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,6 +32,58 @@
       display: flex;
       flex-direction: column;
       padding-bottom: 40px;
+    }
+
+    /* Layar Kunci PIN */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: #070D14;
+      background-image: radial-gradient(circle at 50% 25%, rgba(29, 111, 235, 0.28) 0%, rgba(7, 13, 20, 0) 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, rgba(20, 31, 46, 0.92) 0%, rgba(14, 22, 34, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .lock-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #2D84FF 0%, #1463EB 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(20, 99, 235, 0.45);
+    }
+    .lock-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .lock-sub {
+      margin: -6px 0 2px;
+      font-size: 12.5px;
+      color: #9FB0C3;
+    }
+    .lock-error {
+      font-size: 12px;
+      color: #FCA5A5;
+      min-height: 16px;
     }
 
     /* Sticky Top Bar */
@@ -80,7 +133,7 @@
       color: #F1F5F9;
       cursor: pointer;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      transition: background-color 0.2s ease;
       flex-shrink: 0;
       text-decoration: none;
     }
@@ -474,6 +527,24 @@
 </head>
 <body>
 
+  <!-- Layar Kunci PIN -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg width="24" height="24" fill="none" stroke="#FFFFFF" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+      </div>
+      <h2 class="lock-title">Akses Admin</h2>
+      <p class="lock-sub">Masukkan PIN untuk membuka panel</p>
+      <div class="input-shell">
+        <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" style="text-align:center; letter-spacing:0.3em; font-size:18px;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+      </div>
+      <div class="lock-error" id="lockError"></div>
+      <button type="button" class="btn-primary" onclick="unlockAdmin()">Buka Panel</button>
+    </div>
+  </div>
+
   <!-- Sticky Top Bar -->
   <header class="topbar">
     <div class="topbar-inner">
@@ -523,7 +594,7 @@
       <div class="form-group">
         <label class="field-label" for="namaCustomer">NAMA CUSTOMER (OPSIONAL)</label>
         <div class="input-shell">
-          <input type="text" id="namaCustomer" placeholder="Contoh: Jian" autocomplete="off" />
+          <input type="text" id="namaCustomer" placeholder="Contoh: Hanzy" autocomplete="off" />
         </div>
         <span class="hint">Hanya untuk sapaan di pesan WhatsApp</span>
       </div>
@@ -595,11 +666,14 @@
   <div class="toast" id="toast">Tersimpan!</div>
 
   <script>
+    const ADMIN_PIN = '090925';          // PIN layar kunci (bisa diganti)
+    const ADMIN_TOKEN = 'RZT-2026';    // Samakan persis dengan ADMIN_TOKEN di Kode.gs
+
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyJvTcrBiTQjecDY4L1GaraYHkSCM3j7ZRR6uW057EzbYuxCOwWORYSN1Oij-0c97Ng/exec';
     const STORAGE_KEY_URL = 'rzt_gas_url';
     const STORAGE_KEY_ORDERS = 'rzt_orders_cache';
+    const STORAGE_KEY_AUTH = 'rzt_admin_unlocked';
 
-    // Kamus Singkatan Produk Reztroid
     const PRODUCT_CODES = [
       { keys: ['capcut', 'cc'], code: (text) => text.includes('sharing') ? 'CAS' : (text.includes('private') ? 'CAP' : 'CA') },
       { keys: ['canva'], code: () => 'CV' },
@@ -624,11 +698,27 @@
     let orders = [];
     let activeDays = 30;
 
+    function unlockAdmin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === ADMIN_PIN) {
+        sessionStorage.setItem(STORAGE_KEY_AUTH, '1');
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('lockError').textContent = '';
+      } else {
+        document.getElementById('lockError').textContent = 'PIN salah, coba lagi.';
+        document.getElementById('pinInput').value = '';
+      }
+    }
+
     function getActiveUrl() {
       return localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_GAS_URL;
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      if (sessionStorage.getItem(STORAGE_KEY_AUTH) === '1') {
+        document.getElementById('lockScreen').style.display = 'none';
+      }
+
       const today = new Date();
       document.getElementById('tglOrder').value = toInputDate(today);
       setDuration(30, document.querySelector('.pill[data-days="30"]'));
@@ -712,7 +802,6 @@
       return expDate < today;
     }
 
-    // Ambil singkatan kode produk dari nama aplikasi
     function getProductCode(productName) {
       const clean = String(productName || '').trim().toLowerCase();
       if (!clean) return 'ORD';
@@ -723,7 +812,6 @@
         }
       }
 
-      // Fallback otomatis jika produk belum ada di kamus
       const words = clean.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
       if (words.length >= 2) {
         return (words[0][0] + words[1][0]).toUpperCase();
@@ -731,15 +819,13 @@
       return words[0].slice(0, 3).toUpperCase();
     }
 
-    // Cari nomor urut terbesar dari semua order RZT-XXX dan tambah +1
     function getNextSequenceNumber() {
-      let maxNum = 317; // Baseline sesuai data terakhir
+      let maxNum = 317;
       for (const o of orders) {
         const idStr = String(o.id || '').toUpperCase().trim();
         const match = idStr.match(/(\d+)$/);
         if (match) {
           const num = parseInt(match[1], 10);
-          // Hanya hitung nomor urut wajar (< 10000), abaikan angka acak/tanggal
           if (num > maxNum && num < 10000) {
             maxNum = num;
           }
@@ -846,7 +932,7 @@
         return;
       }
 
-      const sheetOrder = { id, produk, tglOrder, tglExpired };
+      const sheetOrder = { token: ADMIN_TOKEN, id, produk, tglOrder, tglExpired };
       const localOrder = { id, nama, produk, tglOrder, tglExpired };
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
@@ -887,7 +973,7 @@
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete', id: orderId })
+          body: JSON.stringify({ token: ADMIN_TOKEN, action: 'delete', id: orderId })
         });
       } catch (e) {
         console.error(e);
