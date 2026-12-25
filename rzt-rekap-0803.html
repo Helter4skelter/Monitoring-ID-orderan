@@ -584,7 +584,7 @@
   <div class="toast" id="toast">Berhasil disalin!</div>
 
   <script>
-    const ADMIN_PIN = '2026'; // Samakan dengan PIN di admin.html
+    const ADMIN_PIN = '090925'; // Samakan dengan PIN di admin.html
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyJvTcrBiTQjecDY4L1GaraYHkSCM3j7ZRR6uW057EzbYuxCOwWORYSN1Oij-0c97Ng/exec';
     const STORAGE_KEY_URL = 'rzt_gas_url';
     const STORAGE_KEY_AUTH = 'rzt_admin_unlocked';
@@ -720,10 +720,8 @@
     }
 
     function buildWaReminderLink(order) {
-      const wave = String.fromCodePoint(0x1F44B);
-      const bell = String.fromCodePoint(0x1F514);
-      const pin = String.fromCodePoint(0x1F4CC);
-      const spark = String.fromCodePoint(0x2728);
+      const wave = String.fromCodePoint(0x1F44B);  // 👋
+      const spark = String.fromCodePoint(0x2728);  // ✨
 
       let waktu = `tinggal *${order.diff} hari lagi*`;
       if (order.diff === 1) waktu = `akan berakhir *besok*`;
@@ -732,9 +730,9 @@
 
       const text =
         `Halo Kak! ${wave}\n\n` +
-        `${bell} *Pengingat Perpanjangan*\n` +
-        `Kami mau menginfokan bahwa masa aktif *${order.produk}* kamu (${pin} *${order.id}*) ${waktu} (Expired: *${formatShortDate(order.tglExpired)}*).\n\n` +
-        `Kalau mau lanjut/perpanjang agar layanan tidak terputus, langsung balas chat ini ya Kak! ${spark}`;
+        `Semoga harinya menyenangkan ya. Izin menginfokan sebentar, masa aktif *${order.produk}* kamu (Order ID: *${order.id}*) ${waktu} (Expired: *${formatShortDate(order.tglExpired)}*).\n\n` +
+        `Kalau masih nyaman dan mau lanjut pakai tanpa jeda, boleh langsung balas chat ini aja ya Kak biar sekalian kami bantu proses perpanjangannya. Kalau belum butuh lanjut juga nggak apa-apa banget kok!\n\n` +
+        `Terima kasih banyak sudah langganan di Reztroid Store ${spark}`;
 
       return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     }
